@@ -409,9 +409,8 @@ textarea.tall{min-height:165px}
   <!-- TAB 7: DÁN TIN ZALO (CÓ MẬT KHẨU RIÊNG) -->
   <section data-page="zalo" class="hidden">
     <div class="card" id="zaloLockBox">
-      <h2 class="card-title">Khóa bảo mật</h2>
       <div style="display:flex;gap:8px;align-items:center">
-        <input id="zaloPassInput" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu mở khóa...">
+        <input id="zaloPassInput" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu...">
         <button class="btn primary" type="button" id="btnUnlockZalo" style="white-space:nowrap;padding:8px 16px">Mở khóa</button>
       </div>
       <div id="zaloLockStatus" class="status" aria-live="polite"></div>
@@ -419,7 +418,6 @@ textarea.tall{min-height:165px}
 
     <div class="card hidden" id="zaloWorkBox">
       <div class="card-head">
-        <h2 class="card-title">Dán tin Zalo đẩy vào Sheet</h2>
         <button class="btn sm" type="button" id="btnLockZalo">Khóa tab</button>
       </div>
       <div class="grid3">
@@ -440,8 +438,8 @@ textarea.tall{min-height:165px}
         </div>
       </div>
       <div class="metric">
-        <label class="field">Nội dung copy từ Zalo (Ca Khuya chọn ngày lúc 23h, mốc 00h–07h tự nhảy sang hôm sau)</label>
-        <textarea id="zaloText" class="tall" placeholder="Dán nguyên tin nhắn báo cáo ca từ Zalo vào đây..."></textarea>
+        <label class="field">Nội dung copy (Ca Khuya chọn ngày lúc 23h, mốc 00h–07h tự nhảy sang hôm sau)</label>
+        <textarea id="zaloText" class="tall"></textarea>
       </div>
 
       <div id="zaloPreviewWrap" class="metric hidden">
