@@ -217,6 +217,19 @@ textarea.tall{min-height:165px}
 .btn.info{background:#0284c7;border-color:#0284c7;color:white}
 .btn.danger{color:var(--danger);border-color:#fecaca;background:#fef2f2}
 .status{font-size:13px;margin-top:8px;color:var(--ok);font-weight:700}
+.status.err{color:var(--danger)}
+.zalo-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.zalo-item{background:var(--soft);border:1px solid #fed7aa;border-radius:10px;padding:9px}
+.zalo-item-top{display:grid;grid-template-columns:82px 1fr 1fr 34px;gap:6px;align-items:center;margin-bottom:6px}
+.zalo-item-top input,.zalo-item-top select{min-height:36px;padding:5px 7px;font-size:13.5px}
+.zalo-item-top select{padding-right:24px;background-position:right 6px center}
+.zalo-del{min-height:36px;padding:0;border:1px solid #fecaca;background:#fef2f2;color:var(--danger);border-radius:8px;font-weight:800;font-size:16px}
+.zalo-item-text{min-height:38px!important;padding:6px 9px!important;font-size:14.5px!important}
+.zalo-badge{display:inline-block;font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 6px;border-radius:6px;margin-top:4px}
+@media(max-width:640px){
+  .zalo-item-top{grid-template-columns:74px 1fr 34px}
+  .zalo-item-top .z-cat{grid-column:1/-1}
+}
 .status:empty{margin:0}
 .report-status{text-align:center;margin:10px 0 0}
 .hidden{display:none!important}
@@ -247,6 +260,7 @@ textarea.tall{min-height:165px}
     <button class="tab" type="button" data-tab="during">Trong ca</button>
     <button class="tab" type="button" data-tab="handover">Giao ca</button>
     <button class="tab" type="button" data-tab="report">Báo cáo</button>
+    <button class="tab" type="button" data-tab="zalo">Dán Zalo</button>
   </div>
 
   <!-- TAB 1: NHẬN CA -->
@@ -389,6 +403,56 @@ textarea.tall{min-height:165px}
         <button class="btn success" type="button" id="copyGroupReport">BC đầu ca</button>
         <button class="btn info" type="button" id="copyDuringReport">BC cuối ca</button>
         <button class="btn primary" type="button" id="copyMailReport">BC Mail</button>
+      </div>
+    </div>
+  </section>
+  <!-- TAB 7: DÁN TIN ZALO (CÓ MẬT KHẨU RIÊNG) -->
+  <section data-page="zalo" class="hidden">
+    <div class="card" id="zaloLockBox">
+      <h2 class="card-title">Khóa bảo mật</h2>
+      <div style="display:flex;gap:8px;align-items:center">
+        <input id="zaloPassInput" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu mở khóa...">
+        <button class="btn primary" type="button" id="btnUnlockZalo" style="white-space:nowrap;padding:8px 16px">Mở khóa</button>
+      </div>
+      <div id="zaloLockStatus" class="status" aria-live="polite"></div>
+    </div>
+
+    <div class="card hidden" id="zaloWorkBox">
+      <div class="card-head">
+        <h2 class="card-title">Dán tin Zalo đẩy vào Sheet</h2>
+        <button class="btn sm" type="button" id="btnLockZalo">Khóa tab</button>
+      </div>
+      <div class="grid3">
+        <div><label class="field">Ngày bắt đầu ca</label><input id="zaloDate" type="date"></div>
+        <div><label class="field">Kíp trực</label>
+          <select id="zaloKip">
+            <option value="A">Kíp A</option><option value="B">Kíp B</option>
+            <option value="C">Kíp C</option><option value="D">Kíp D</option>
+            <option value="E">Kíp E</option>
+          </select>
+        </div>
+        <div><label class="field">Loại ca</label>
+          <select id="zaloShift">
+            <option value="Sáng|07h00-15h00">Sáng · 07h00–15h00</option>
+            <option value="Chiều|15h00-23h00">Chiều · 15h00–23h00</option>
+            <option value="Khuya|23h00-07h00">Khuya · 23h00–07h00</option>
+          </select>
+        </div>
+      </div>
+      <div class="metric">
+        <label class="field">Nội dung copy từ Zalo (Ca Khuya chọn ngày lúc 23h, mốc 00h–07h tự nhảy sang hôm sau)</label>
+        <textarea id="zaloText" class="tall" placeholder="Dán nguyên tin nhắn báo cáo ca từ Zalo vào đây..."></textarea>
+      </div>
+
+      <div id="zaloPreviewWrap" class="metric hidden">
+        <label class="field" id="zaloPreviewCount">Xem trước & chỉnh nhanh trước khi đẩy (0 dòng)</label>
+        <div id="zaloPreviewList" class="zalo-list"></div>
+      </div>
+
+      <div id="zaloStatus" class="status" aria-live="polite"></div>
+      <div style="margin-top:10px;display:flex;gap:8px">
+        <button class="btn success" type="button" id="btnPushZalo" style="flex:1">Đẩy lên Sheet</button>
+        <button class="btn" type="button" id="btnClearZalo">Xóa ô</button>
       </div>
     </div>
   </section>
@@ -895,15 +959,18 @@ function collectSheetItems(){
       .split(/\n+/)
       .map(x => x.replace(/^[-•*\s]+/, "").trim())
       .filter(x => x && !exclSet.has(x.toLowerCase()));
+    let lastInfo = null;
     lines.forEach(line => {
       const info = extractTimeInfo(line);
+      if(info) lastInfo = info;
+      const useInfo = info || lastInfo;
       let itemDate = workDate;
       let gio = "";
       let content = line.charAt(0).toUpperCase() + line.slice(1);
-      if(info){
-        gio = info.tag;
-        content = info.body || line;
-        if(caIndex === 2 && info.hh < 12){
+      if(useInfo){
+        gio = useInfo.tag;
+        if(info) content = info.body || line;
+        if(caIndex === 2 && useInfo.hh < 12){
           itemDate = addDaysISO(workDate, 1);
         }
       }
@@ -1425,13 +1492,13 @@ function loadDraft(){
 
 app.addEventListener("input", (e) => {
   const t = e.target;
-  if(!t || t.id === "reportText" || t.id === "pickTime") return;
+  if(!t || t.id === "reportText" || t.id === "pickTime" || (t.closest && t.closest('[data-page="zalo"]'))) return;
   if(t.id && t.id.startsWith("defect")) return;
   saveDraft();
 });
 app.addEventListener("change", (e) => {
   const t = e.target;
-  if(!t || t.id === "reportText" || t.id === "pickTime") return;
+  if(!t || t.id === "reportText" || t.id === "pickTime" || (t.closest && t.closest('[data-page="zalo"]'))) return;
   if(t.id && t.id.startsWith("defect")) return;
   saveDraft();
 });
@@ -1466,6 +1533,362 @@ function loadDefects(){
 
 $("#btnNewShiftTop").addEventListener("click", () => resetAll(true));
 
+/* ====== TAB DÁN ZALO: MẬT KHẨU RIÊNG + XEM TRƯỚC & CHỈNH NHANH ====== */
+const ZALO_PASS_KEY = "qt_zalo_pass_v1";
+const ZALO_AREAS = [
+  "Bơm tuần hoàn CWP",
+  "Trạm dầu & CNRV",
+  "Máy cào rác",
+  "HT lưới quay rác",
+  "Hệ thống Clo",
+  "Hệ thống Trung hòa NaOH",
+  "Hệ thống Bơm hồi",
+  "Không có công tác",
+  "Khác"
+];
+const ZALO_CATS = [
+  { value: "", label: "-- Phân loại --" },
+  { value: "Vận hành / Chuyển đổi", label: "Vận hành / Chuyển đổi" },
+  { value: "Sửa chữa / Xử lý sự cố", label: "Sửa chữa / Xử lý sự cố" },
+  { value: "Bảo dưỡng định kỳ", label: "Bảo dưỡng định kỳ" },
+  { value: "Kiểm tra / Thí nghiệm", label: "Kiểm tra / Thí nghiệm" }
+];
+
+const CLIENT_AREA_RULES = [
+  { re: /trung hòa|naoh|quạt hút/i, value: "Hệ thống Trung hòa NaOH" },
+  { re: /lưới quay|rửa lưới/i, value: "HT lưới quay rác" },
+  { re: /cào rác/i, value: "Máy cào rác" },
+  { re: /(?:^|[\s,.;:()\-/])c?nrv(?=$|[\s,.;:()\-/\d])|trạm dầu/i, value: "Trạm dầu & CNRV" },
+  { re: /bơm hồi|nước hồi|axit|hcl|(?:^|[\s,.;:()\-/])ph(?=$|[\s,.;:()\-/=\d])|bãi xỉ|nước lắng/i, value: "Hệ thống Bơm hồi" },
+  { re: /clo|châm shock|định lượng|tăng áp|lọc nước biển|bình clo|nhánh cấp/i, value: "Hệ thống Clo" },
+  { re: /(?:^|[\s,.;:()\-/])cwp(?=$|[\s,.;:()\-/\d])|tuần hoàn/i, value: "Bơm tuần hoàn CWP" }
+];
+
+const CLIENT_CAT_RULES = [
+  {
+    re: /sửa chữa|(?:^|[\s,.;:()\-/])sửa(?=$|[\s,.;:()\-/])|xử lý sự cố|sự cố|khắc phục|lắp bao che|lắp đặt|(?:^|[\s,.;:()\-/])thay(?=$|[\s,.;:()\-/])|hỏng|quá tải|trip|(?:^|[\s,.;:()\-/])kẹt(?=$|[\s,.;:()\-/])|rò rỉ|(?:^|[\s,.;:()\-/])xì(?=$|[\s,.;:()\-/])|hết axit|ko xuống|không xuống|lỗi|khiếm khuyết/i,
+    value: "Sửa chữa / Xử lý sự cố"
+  },
+  {
+    re: /bảo dưỡng|bảo trì|vệ sinh|tra mỡ|bôi trơn|rửa lọc|xả cặn|định kỳ/i,
+    value: "Bảo dưỡng định kỳ"
+  },
+  {
+    re: /kiểm tra|thí nghiệm|thử nghiệm|chạy thử|(?:^|[\s,.;:()\-/])test(?=$|[\s,.;:()\-/])|đo đạc|lấy mẫu|khảo sát|hiệu chuẩn/i,
+    value: "Kiểm tra / Thí nghiệm"
+  },
+  {
+    re: /chạy|dừng|ngừng|khởi động|đóng|mở|chuyển|bật|tắt|châm|xả|nhập thu|(?:^|[\s,.;:()\-/])cấp(?=$|[\s,.;:()\-/])|(?:^|[\s,.;:()\-/])nạp(?=$|[\s,.;:()\-/])/i,
+    value: "Vận hành / Chuyển đổi"
+  }
+];
+
+function guessArea(text){
+  const str = String(text || "");
+  for(const r of CLIENT_AREA_RULES){ if(r.re.test(str)) return r.value; }
+  return "Khác";
+}
+function guessCategory(text, group){
+  if(group === "defect") return "Sửa chữa / Xử lý sự cố";
+  const str = String(text || "");
+  for(const r of CLIENT_CAT_RULES){ if(r.re.test(str)) return r.value; }
+  return group === "ops" ? "Vận hành / Chuyển đổi" : "";
+}
+
+function getStoredZaloPass(){
+  try{ return localStorage.getItem(ZALO_PASS_KEY) || ""; }catch(e){ return ""; }
+}
+function setZaloUnlockedUI(unlocked){
+  $("#zaloLockBox").classList.toggle("hidden", unlocked);
+  $("#zaloWorkBox").classList.toggle("hidden", !unlocked);
+}
+
+async function verifyZaloPassWithServer(pass){
+  const res = await fetch(WEBAPP_URL, {
+    method: "POST",
+    headers: { "Content-Type": "text/plain;charset=utf-8" },
+    body: JSON.stringify({ action: "verifyZaloPass", pass })
+  });
+  const j = await res.json();
+  if(!j || !j.ok) throw new Error((j && j.error) || "Sai mật khẩu.");
+  return true;
+}
+
+$("#btnUnlockZalo").addEventListener("click", async () => {
+  const inp = $("#zaloPassInput");
+  const st = $("#zaloLockStatus");
+  const btn = $("#btnUnlockZalo");
+  const pass = inp.value.trim();
+  st.classList.remove("err");
+  if(!pass){
+    st.textContent = "Vui lòng nhập mật khẩu.";
+    st.classList.add("err");
+    return;
+  }
+  btn.disabled = true;
+  st.textContent = "Đang kiểm tra mật khẩu…";
+  try{
+    await verifyZaloPassWithServer(pass);
+    try{ localStorage.setItem(ZALO_PASS_KEY, pass); }catch(e){}
+    inp.value = "";
+    st.textContent = "";
+    setZaloUnlockedUI(true);
+  }catch(e){
+    st.textContent = (e && e.message) || "Không mở khóa được.";
+    st.classList.add("err");
+  }
+  btn.disabled = false;
+});
+
+$("#zaloPassInput").addEventListener("keydown", (e) => {
+  if(e.key === "Enter"){
+    e.preventDefault();
+    $("#btnUnlockZalo").click();
+  }
+});
+
+$("#btnLockZalo").addEventListener("click", () => {
+  try{ localStorage.removeItem(ZALO_PASS_KEY); }catch(e){}
+  $("#zaloLockStatus").textContent = "";
+  setZaloUnlockedUI(false);
+});
+
+const ZALO_HEADER_RE = /^(báo cáo(?:\s|$|,)|kính gửi|cc:|hv trạm|i+\.\s|1\s*[-.)]\s*thao tác|2\s*[-.)]\s*công tác|3\s*[-.)]\s*khiếm khuyết|không có (?:thao tác|công tác|khiếm khuyết)\.?$)/i;
+const ZALO_TIME_START_RE = /^\s*(\d{1,2})\s*(?:[hHgG:]|giờ)\s*(\d{1,2})?(?=\s|$|[-–:.,])\s*[-–:.]?\s*(.*)$/i;
+const ZALO_NEW_ACTION_RE = /^(chạy|dừng|ngừng|khởi động|đóng|mở|chuyển|bật|tắt|xả|châm|vệ sinh|kiểm tra|bảo dưỡng|sửa|thay|cấp|nạp)\s+\S/i;
+const ZALO_DANGLING_END_RE = /(,|;|:|(?:^|\s)(?:chạy|dừng|ngừng|mở|đóng|bật|tắt|và|do|vì|tại|ở|kênh|bơm|van|hệ thống))$/i;
+const ZALO_SPLIT_MULTI_RE = /,\s*(?=(?:chạy|dừng|ngừng)\s+(?:lưới quay|máy cào|cào rác|châm shock|clo|bơm hồi|bơm tuần hoàn|cwp))/i;
+
+let zaloDraftRows = [];
+
+function parseZaloItems(rawText, workDate, caIndex){
+  const merged = [];
+  let lastTime = null;
+  let currentGroup = "ops";
+
+  String(rawText || "").split(/\r?\n/).forEach(rawLine => {
+    const line = rawLine.replace(/^[-•*\s]+/, "").trim();
+    if(!line) return;
+    if(/^2\s*[-.)]\s*công tác/i.test(line)){ currentGroup = "job"; return; }
+    if(/^3\s*[-.)]\s*khiếm khuyết/i.test(line)){ currentGroup = "defect"; return; }
+    if(/^1\s*[-.)]\s*thao tác/i.test(line)){ currentGroup = "ops"; return; }
+    if(ZALO_HEADER_RE.test(line)) return;
+
+    const m = line.match(ZALO_TIME_START_RE);
+    if(m){
+      const hh = Number(m[1]);
+      const mm = m[2] !== undefined ? Number(m[2]) : 0;
+      if(hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59){
+        lastTime = { hh, mm, tag: `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}` };
+        merged.push({ time: lastTime, group: currentGroup, body: (m[3] || "").trim() });
+        return;
+      }
+    }
+
+    if(merged.length && (ZALO_DANGLING_END_RE.test(merged[merged.length - 1].body) || !ZALO_NEW_ACTION_RE.test(line))){
+      merged[merged.length - 1].body = (merged[merged.length - 1].body + " " + line).trim();
+    } else {
+      merged.push({ time: lastTime, group: currentGroup, body: line });
+    }
+  });
+
+  const items = [];
+  merged.forEach(entry => {
+    if(!entry.body) return;
+    entry.body.split(ZALO_SPLIT_MULTI_RE).forEach(part => {
+      const clean = part.replace(/^[\s,;.-]+|[\s,;.-]+$/g, "").trim();
+      if(!clean) return;
+      const text = clean.charAt(0).toUpperCase() + clean.slice(1);
+      let itemDate = workDate;
+      let gio = "";
+      let nextDay = false;
+      if(entry.time){
+        gio = entry.time.tag;
+        if(caIndex === 2 && entry.time.hh < 12){
+          itemDate = addDaysISO(workDate, 1);
+          nextDay = true;
+        }
+      }
+      items.push({
+        group: entry.group,
+        ngay: itemDate,
+        nextDay,
+        gio,
+        area: guessArea(text),
+        category: guessCategory(text, entry.group),
+        text
+      });
+    });
+  });
+  return items;
+}
+
+function escapeAttr(v){
+  return String(v ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+}
+
+function renderZaloPreview(){
+  const wrap = $("#zaloPreviewWrap");
+  const list = $("#zaloPreviewList");
+  const countEl = $("#zaloPreviewCount");
+  if(!zaloDraftRows.length){
+    wrap.classList.add("hidden");
+    list.innerHTML = "";
+    return;
+  }
+  wrap.classList.remove("hidden");
+  countEl.textContent = `Xem trước & chỉnh nhanh trước khi đẩy (${zaloDraftRows.length} dòng)`;
+
+  list.innerHTML = zaloDraftRows.map((row, idx) => {
+    const areaOpts = ZALO_AREAS.map(a => `<option value="${escapeAttr(a)}"${a === row.area ? " selected" : ""}>${escapeAttr(a)}</option>`).join("");
+    const catOpts = ZALO_CATS.map(c => `<option value="${escapeAttr(c.value)}"${c.value === row.category ? " selected" : ""}>${escapeAttr(c.label)}</option>`).join("");
+    const dayBadge = row.nextDay ? `<span class="zalo-badge">Ngày ${vnDate(row.ngay)} (+1 ngày)</span>` : "";
+    return `<div class="zalo-item" data-zidx="${idx}">
+      <div class="zalo-item-top">
+        <input type="text" class="z-gio" value="${escapeAttr(row.gio)}" placeholder="HHhMM">
+        <select class="z-area">${areaOpts}</select>
+        <select class="z-cat">${catOpts}</select>
+        <button type="button" class="zalo-del" title="Xóa dòng này">×</button>
+      </div>
+      <input type="text" class="zalo-item-text z-text" value="${escapeAttr(row.text)}">
+      ${dayBadge}
+    </div>`;
+  }).join("");
+}
+
+function rebuildZaloPreview(){
+  const workDate = $("#zaloDate").value || todayISO();
+  const caIndex = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
+  zaloDraftRows = parseZaloItems($("#zaloText").value, workDate, caIndex);
+  renderZaloPreview();
+}
+
+$("#zaloText").addEventListener("input", rebuildZaloPreview);
+$("#zaloDate").addEventListener("change", rebuildZaloPreview);
+$("#zaloShift").addEventListener("change", rebuildZaloPreview);
+
+$("#zaloPreviewList").addEventListener("input", (e) => {
+  const card = e.target.closest(".zalo-item");
+  if(!card) return;
+  const idx = Number(card.dataset.zidx);
+  const row = zaloDraftRows[idx];
+  if(!row) return;
+  if(e.target.classList.contains("z-gio")) row.gio = e.target.value.trim();
+  if(e.target.classList.contains("z-text")) row.text = e.target.value;
+});
+$("#zaloPreviewList").addEventListener("change", (e) => {
+  const card = e.target.closest(".zalo-item");
+  if(!card) return;
+  const idx = Number(card.dataset.zidx);
+  const row = zaloDraftRows[idx];
+  if(!row) return;
+  if(e.target.classList.contains("z-area")) row.area = e.target.value;
+  if(e.target.classList.contains("z-cat")) row.category = e.target.value;
+});
+$("#zaloPreviewList").addEventListener("click", (e) => {
+  if(!e.target.classList.contains("zalo-del")) return;
+  const card = e.target.closest(".zalo-item");
+  if(!card) return;
+  const idx = Number(card.dataset.zidx);
+  zaloDraftRows.splice(idx, 1);
+  renderZaloPreview();
+});
+
+function initZaloTab(){
+  const cur = detectCurrentShift();
+  if(!$("#zaloDate").value) $("#zaloDate").value = cur.date;
+  $("#zaloShift").value = cur.shift;
+  setZaloUnlockedUI(Boolean(getStoredZaloPass()));
+}
+
+$("#btnClearZalo").addEventListener("click", () => {
+  $("#zaloText").value = "";
+  zaloDraftRows = [];
+  renderZaloPreview();
+  $("#zaloStatus").textContent = "";
+  $("#zaloStatus").classList.remove("err");
+  $("#zaloText").focus();
+});
+
+$("#btnPushZalo").addEventListener("click", async () => {
+  const st = $("#zaloStatus");
+  const btn = $("#btnPushZalo");
+  st.classList.remove("err");
+
+  const pass = getStoredZaloPass();
+  if(!pass){
+    setZaloUnlockedUI(false);
+    return;
+  }
+
+  const workDate = $("#zaloDate").value || todayISO();
+  const caIndex = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
+  const [shiftName] = $("#zaloShift").value.split("|");
+  const kip = $("#zaloKip").value;
+
+  const items = zaloDraftRows
+    .map(r => ({
+      group: r.group,
+      ngay: r.ngay || workDate,
+      gio: String(r.gio || "").trim(),
+      area: r.area,
+      category: r.category,
+      text: String(r.text || "").trim()
+    }))
+    .filter(r => r.text);
+
+  if(!items.length){
+    st.textContent = "Chưa có dòng công tác nào hợp lệ để đẩy.";
+    st.classList.add("err");
+    return;
+  }
+
+  btn.disabled = true;
+  st.textContent = `Đang đẩy ${items.length} dòng lên Sheet…`;
+  try{
+    const payload = {
+      source: "zalo",
+      pass,
+      ngayCa: workDate,
+      caIndex,
+      caLabel: "Ca " + shiftName,
+      kip,
+      staff: (roster[kip] || []).join(", "),
+      items
+    };
+    const res = await fetch(WEBAPP_URL, {
+      method: "POST",
+      headers: { "Content-Type": "text/plain;charset=utf-8" },
+      body: JSON.stringify({ action: "apiSyncSimple", payload })
+    });
+    const j = await res.json();
+    if(!j || !j.ok){
+      const errMsg = (j && j.error) || "Lỗi máy chủ";
+      if(errMsg.includes("mật khẩu") || errMsg.includes("ZALO_PASS")){
+        try{ localStorage.removeItem(ZALO_PASS_KEY); }catch(ex){}
+        setZaloUnlockedUI(false);
+        $("#zaloLockStatus").textContent = errMsg;
+        $("#zaloLockStatus").classList.add("err");
+      }
+      throw new Error(errMsg);
+    }
+    const added = j.data && typeof j.data.added === "number" ? j.data.added : items.length;
+    const skipped = j.data && typeof j.data.skipped === "number" ? j.data.skipped : 0;
+    st.textContent = skipped > 0
+      ? `Đã ghi mới ${added} dòng (bỏ qua ${skipped} dòng đã có).`
+      : `Đã ghi ${added} dòng lên Google Sheets thành công.`;
+    if(added > 0){
+      $("#zaloText").value = "";
+      zaloDraftRows = [];
+      renderZaloPreview();
+    }
+  }catch(e){
+    st.textContent = "Chưa đẩy được lên Sheet: " + ((e && e.message) || e);
+    st.classList.add("err");
+  }
+  btn.disabled = false;
+});
+
 function updateStickyTop(){
   const topbar = document.querySelector(".topbar");
   const tabs = document.querySelector(".tabs");
@@ -1493,6 +1916,7 @@ $$(".tab").forEach(btn => btn.addEventListener("click", () => {
 }));
 
 updateStickyTop();
+initZaloTab();
 loadDefects();
 if(!loadDraft()){
   resetAll(false);
