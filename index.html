@@ -165,46 +165,6 @@ textarea{min-height:110px;resize:vertical;line-height:1.45}
 textarea[readonly]{background:#f8fafc;color:#334155}
 textarea.tall{min-height:165px}
 
-.time-bar{
-  position:sticky;top:var(--sticky-top, 108px);z-index:35;
-  display:flex;align-items:center;gap:8px;flex-wrap:nowrap;
-  background:var(--soft);border:1px solid #fed7aa;border-radius:12px;padding:8px 10px;margin-bottom:12px;
-  box-shadow:0 4px 10px rgba(234,88,12,0.08);
-}
-.time-wrap{position:relative;display:inline-flex;align-items:center;width:124px}
-.time-wrap input{
-  padding:6px 34px 6px 11px;min-height:38px;cursor:pointer;background:#fff;
-  font-size:15px;font-weight:400;border-radius:10px;
-}
-.time-clock-btn{
-  position:absolute;right:3px;top:50%;transform:translateY(-50%);
-  width:30px;height:30px;border:none;background:transparent;border-radius:8px;
-  display:flex;align-items:center;justify-content:center;color:#64748b;padding:0;
-}
-.time-clock-btn:hover{background:#f1f5f9;color:#1e293b}
-.time-popover{
-  position:absolute;left:0;top:calc(100% + 4px);z-index:120;
-  background:#ffffff;border:1px solid #cbd5e1;border-radius:10px;
-  box-shadow:0 8px 20px rgba(15,23,42,0.14);
-  display:grid;grid-template-columns:1fr 1fr;width:136px;overflow:hidden;
-}
-.time-col{
-  max-height:216px;overflow-y:auto;padding:4px;-webkit-overflow-scrolling:touch;
-  scrollbar-width:thin;scrollbar-color:#cbd5e1 transparent;
-}
-.time-col::-webkit-scrollbar{width:5px}
-.time-col::-webkit-scrollbar-thumb{background:#cbd5e1;border-radius:4px}
-.time-col:first-child{border-right:1px solid #e2e8f0}
-.time-col-head{
-  position:sticky;top:0;background:#ffffff;color:#64748b;font-size:12px;
-  font-weight:500;text-align:center;padding:4px 0 5px;border-bottom:1px solid #f1f5f9;margin-bottom:2px;
-}
-.time-opt{
-  width:100%;border:none;background:transparent;border-radius:6px;
-  padding:6px 0;font-size:14px;font-weight:400;color:#1e293b;text-align:center;display:block;
-}
-.time-opt:hover{background:#f1f5f9}
-.time-opt.active{background:#e0f2fe;color:#0369a1;font-weight:500}
 .metric{margin-top:10px}
 .sub-panel{background:var(--soft);padding:11px;border-radius:10px;border:1px dashed #fdba74;margin-top:8px}
 .head4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;text-align:center;font-size:12px;color:var(--muted);margin:0 0 4px}
@@ -218,18 +178,6 @@ textarea.tall{min-height:165px}
 .btn.danger{color:var(--danger);border-color:#fecaca;background:#fef2f2}
 .status{font-size:13px;margin-top:8px;color:var(--ok);font-weight:700}
 .status.err{color:var(--danger)}
-.zalo-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
-.zalo-item{background:var(--soft);border:1px solid #fed7aa;border-radius:10px;padding:9px}
-.zalo-item-top{display:grid;grid-template-columns:82px 1fr 1fr 34px;gap:6px;align-items:center;margin-bottom:6px}
-.zalo-item-top input,.zalo-item-top select{min-height:36px;padding:5px 7px;font-size:13.5px}
-.zalo-item-top select{padding-right:24px;background-position:right 6px center}
-.zalo-del{min-height:36px;padding:0;border:1px solid #fecaca;background:#fef2f2;color:var(--danger);border-radius:8px;font-weight:800;font-size:16px}
-.zalo-item-text{min-height:38px!important;padding:6px 9px!important;font-size:14.5px!important}
-.zalo-badge{display:inline-block;font-size:11px;font-weight:700;color:#0369a1;background:#e0f2fe;padding:2px 6px;border-radius:6px;margin-top:4px}
-@media(max-width:640px){
-  .zalo-item-top{grid-template-columns:74px 1fr 34px}
-  .zalo-item-top .z-cat{grid-column:1/-1}
-}
 .status:empty{margin:0}
 .report-status{text-align:center;margin:10px 0 0}
 .hidden{display:none!important}
@@ -260,7 +208,6 @@ textarea.tall{min-height:165px}
     <button class="tab" type="button" data-tab="during">Trong ca</button>
     <button class="tab" type="button" data-tab="handover">Giao ca</button>
     <button class="tab" type="button" data-tab="report">Báo cáo</button>
-    <button class="tab" type="button" data-tab="zalo">Đẩy</button>
   </div>
 
   <!-- TAB 1: NHẬN CA -->
@@ -337,20 +284,6 @@ textarea.tall{min-height:165px}
   <section data-page="during" class="hidden">
     <div class="card">
       <h2 class="card-title">Nội dung trong ca</h2>
-
-      <div class="time-bar">
-        <div class="time-wrap">
-          <input id="pickTime" type="text" readonly placeholder="HHhMM" autocomplete="off">
-          <button type="button" class="time-clock-btn" id="btnTimePicker" aria-label="Chọn giờ 24h" title="Chọn giờ 24h">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15.5 14"/></svg>
-          </button>
-          <div id="timePopover" class="time-popover hidden">
-            <div class="time-col" id="timeHourCol"><div class="time-col-head">Giờ</div></div>
-            <div class="time-col" id="timeMinCol"><div class="time-col-head">Phút</div></div>
-          </div>
-        </div>
-        <button class="btn sm primary" type="button" id="btnInsertTime">Chèn giờ</button>
-      </div>
       <div class="metric" style="margin-top:0">
         <label class="field">1. Thao tác</label>
         <textarea id="duringOpsText" class="tall" data-bullet placeholder="- Không có thao tác."></textarea>
@@ -406,60 +339,11 @@ textarea.tall{min-height:165px}
       </div>
     </div>
   </section>
-  <!-- TAB 7: DÁN TIN ZALO (CÓ MẬT KHẨU RIÊNG) -->
-  <section data-page="zalo" class="hidden">
-    <div class="card" id="zaloLockBox">
-      <div style="display:flex;gap:8px;align-items:center">
-        <input id="zaloPassInput" type="password" autocomplete="current-password" placeholder="Nhập mật khẩu...">
-        <button class="btn primary" type="button" id="btnUnlockZalo" style="white-space:nowrap;padding:8px 16px">Mở khóa</button>
-      </div>
-      <div id="zaloLockStatus" class="status" aria-live="polite"></div>
-    </div>
-
-    <div class="card hidden" id="zaloWorkBox">
-      <div class="card-head">
-        <button class="btn sm" type="button" id="btnLockZalo">Khóa tab</button>
-      </div>
-      <div class="grid3">
-        <div><label class="field">Ngày bắt đầu ca</label><input id="zaloDate" type="date"></div>
-        <div><label class="field">Kíp trực</label>
-          <select id="zaloKip">
-            <option value="A">Kíp A</option><option value="B">Kíp B</option>
-            <option value="C">Kíp C</option><option value="D">Kíp D</option>
-            <option value="E">Kíp E</option>
-          </select>
-        </div>
-        <div><label class="field">Loại ca</label>
-          <select id="zaloShift">
-            <option value="Sáng|07h00-15h00">Sáng · 07h00–15h00</option>
-            <option value="Chiều|15h00-23h00">Chiều · 15h00–23h00</option>
-            <option value="Khuya|23h00-07h00">Khuya · 23h00–07h00</option>
-          </select>
-        </div>
-      </div>
-      <div class="metric">
-        <label class="field">Nội dung copy (Ca Khuya chọn ngày lúc 23h, mốc 00h–07h tự nhảy sang hôm sau)</label>
-        <textarea id="zaloText" class="tall"></textarea>
-      </div>
-
-      <div id="zaloPreviewWrap" class="metric hidden">
-        <label class="field" id="zaloPreviewCount">Xem trước & chỉnh nhanh trước khi đẩy (0 dòng)</label>
-        <div id="zaloPreviewList" class="zalo-list"></div>
-      </div>
-
-      <div id="zaloStatus" class="status" aria-live="polite"></div>
-      <div style="margin-top:10px;display:flex;gap:8px">
-        <button class="btn success" type="button" id="btnPushZalo" style="flex:1">Đẩy lên Sheet</button>
-        <button class="btn" type="button" id="btnClearZalo">Xóa ô</button>
-      </div>
-    </div>
-  </section>
 </main>
 
 <script>
 (() => {
 const app = document.getElementById('app');
-const WEBAPP_URL = "https://script.google.com/macros/s/AKfycbzj6NiPgXEQxc51BUu4AMZd2_AOO0pPFCnW23G3287l7wWDq12C7ciKPzru-DSYRG0-/exec";
 
 const roster = {
   A:["Nguyễn Thành Trung","Đào Ngọc Văn"],
@@ -630,7 +514,6 @@ return `
 </div>`;
 }
 
-
 $("#receiveMount").innerHTML = phaseHTML("Tình trạng thiết bị đầu ca");
 $("#handoverMount").innerHTML = phaseHTML("Tình trạng thiết bị giao ca");
 
@@ -677,7 +560,6 @@ function updatePanelVisibility(p){
     });
   }
 }
-
 
 function syncReceiveToHandover(){
   const srcEls = $$("input, select", receivePhase);
@@ -767,10 +649,6 @@ $$("textarea[data-bullet]").forEach(tx => {
   });
 });
 
-function todayISO(){
-  const d=new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")}`;
-}
 function detectCurrentShift(){
   const now = new Date();
   const h = now.getHours();
@@ -802,219 +680,6 @@ function syncRoster(force=false){
 }
 
 $("#kip").addEventListener("change", () => syncRoster(true));
-
-/* ====== ĐỒNG HỒ 24H (1 Ô DROP GIỜ + PHÚT) & CHÈN ĐÚNG CON TRỎ ====== */
-const timePopover = $("#timePopover");
-const timeHourCol = $("#timeHourCol");
-const timeMinCol = $("#timeMinCol");
-let pickedHour = "00";
-let pickedMin = "00";
-let lastDuringTa = $("#duringOpsText");
-
-["#duringOpsText", "#duringJobText", "#duringDefectText"].forEach(sel => {
-  const el = $(sel);
-  ["focus", "click", "keyup", "select"].forEach(ev => {
-    el.addEventListener(ev, () => { lastDuringTa = el; });
-  });
-});
-
-function syncPickTimeInput(){
-  $("#pickTime").value = `${pickedHour}h${pickedMin}`;
-}
-
-function setNowToTimePicker(){
-  const d = new Date();
-  pickedHour = String(d.getHours()).padStart(2, "0");
-  pickedMin = String(d.getMinutes()).padStart(2, "0");
-  syncPickTimeInput();
-  renderTimePopoverActive(false);
-}
-
-function renderTimePopoverActive(scrollInto = false){
-  $$(".time-opt", timeHourCol).forEach(b => {
-    const on = b.dataset.v === pickedHour;
-    b.classList.toggle("active", on);
-    if(on && scrollInto) b.scrollIntoView({ block: "center" });
-  });
-  $$(".time-opt", timeMinCol).forEach(b => {
-    const on = b.dataset.v === pickedMin;
-    b.classList.toggle("active", on);
-    if(on && scrollInto) b.scrollIntoView({ block: "center" });
-  });
-}
-
-for(let h = 0; h < 24; h++){
-  const v = String(h).padStart(2, "0");
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "time-opt";
-  b.dataset.v = v;
-  b.textContent = v;
-  b.addEventListener("mousedown", e => e.preventDefault());
-  b.addEventListener("click", () => {
-    pickedHour = v;
-    syncPickTimeInput();
-    renderTimePopoverActive(false);
-  });
-  timeHourCol.appendChild(b);
-}
-for(let m = 0; m < 60; m++){
-  const v = String(m).padStart(2, "0");
-  const b = document.createElement("button");
-  b.type = "button";
-  b.className = "time-opt";
-  b.dataset.v = v;
-  b.textContent = v;
-  b.addEventListener("mousedown", e => e.preventDefault());
-  b.addEventListener("click", () => {
-    pickedMin = v;
-    syncPickTimeInput();
-    renderTimePopoverActive(false);
-    timePopover.classList.add("hidden");
-  });
-  timeMinCol.appendChild(b);
-}
-
-function toggleTimePopover(e){
-  e.stopPropagation();
-  const willOpen = timePopover.classList.contains("hidden");
-  timePopover.classList.toggle("hidden", !willOpen);
-  if(willOpen) renderTimePopoverActive(true);
-}
-
-["#pickTime", "#btnTimePicker", "#btnInsertTime"].forEach(sel => {
-  $(sel).addEventListener("mousedown", e => e.preventDefault());
-});
-$("#pickTime").addEventListener("click", toggleTimePopover);
-$("#btnTimePicker").addEventListener("click", toggleTimePopover);
-
-document.addEventListener("click", (e) => {
-  if(!timePopover.classList.contains("hidden") && !e.target.closest(".time-wrap")){
-    timePopover.classList.add("hidden");
-  }
-});
-document.addEventListener("keydown", (e) => {
-  if(e.key === "Escape") timePopover.classList.add("hidden");
-});
-
-function insertTimeAtCursor(){
-  const tx = lastDuringTa || $("#duringOpsText");
-  const tag = `${pickedHour}h${pickedMin} `;
-  const start = typeof tx.selectionStart === "number" ? tx.selectionStart : tx.value.length;
-  const end = typeof tx.selectionEnd === "number" ? tx.selectionEnd : tx.value.length;
-  const before = tx.value.substring(0, start);
-  const after = tx.value.substring(end);
-  const needSpaceBefore = before.length > 0 && !/[\s\n-]$/.test(before);
-  const insertText = (needSpaceBefore ? " " : "") + tag;
-  tx.value = before + insertText + after;
-  const newPos = start + insertText.length;
-  tx.focus();
-  tx.selectionStart = tx.selectionEnd = newPos;
-  saveDraft();
-}
-
-$("#btnInsertTime").addEventListener("click", insertTimeAtCursor);
-setNowToTimePicker();
-
-/* ====== ĐỌC GIỜ TỪ NỘI DUNG DÁN & ĐẨY SANG GOOGLE SHEETS (KHÔNG PIN) ====== */
-function addDaysISO(iso, days){
-  const parts = String(iso || "").split("-").map(Number);
-  if(parts.length !== 3) return iso;
-  const d = new Date(parts[0], parts[1] - 1, parts[2] + days);
-  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-}
-
-function extractTimeInfo(line){
-  const clean = String(line || "").replace(/^[-•*\s]+/, "").trim();
-  const m = clean.match(/\b(\d{1,2})\s*(?:[hHgG:]|giờ)\s*(\d{1,2})?\b/);
-  if(!m) return null;
-  const hh = Number(m[1]);
-  const mm = m[2] !== undefined ? Number(m[2]) : 0;
-  if(hh < 0 || hh > 23 || mm < 0 || mm > 59) return null;
-  const tag = `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}`;
-  let body = clean
-    .replace(/^\s*\d{1,2}\s*(?:[hHgG:]|giờ)\s*\d{0,2}\s*[-–:.]?\s*/i, "")
-    .replace(new RegExp(`\\b${m[1]}\\s*(?:[hHgG:]|giờ)\\s*${m[2] !== undefined ? m[2] : ""}\\b`, "i"), "")
-    .replace(/^[\s,.;:-]+|[\s,.;:-]+$/g, "")
-    .replace(/\s{2,}/g, " ")
-    .trim();
-  if(body) body = body.charAt(0).toUpperCase() + body.slice(1);
-  return { hh, mm, tag, body };
-}
-
-function collectSheetItems(){
-  const workDate = $("#workDate").value || todayISO();
-  const caIndex = getShiftIndex();
-  const groups = [
-    { group: "ops", label: "Thao tác", raw: $("#duringOpsText").value, excl: ["không có thao tác.", "không có thao tác"] },
-    { group: "job", label: "Công tác", raw: $("#duringJobText").value, excl: ["không có công tác.", "không có công tác"] },
-    { group: "defect", label: "Khiếm khuyết trong ca", raw: $("#duringDefectText").value, excl: ["không có khiếm khuyết trong ca.", "không có.", "không có"] }
-  ];
-  const items = [];
-  groups.forEach(g => {
-    const exclSet = new Set(g.excl);
-    const lines = String(g.raw || "")
-      .split(/\n+/)
-      .map(x => x.replace(/^[-•*\s]+/, "").trim())
-      .filter(x => x && !exclSet.has(x.toLowerCase()));
-    let lastInfo = null;
-    lines.forEach(line => {
-      const info = extractTimeInfo(line);
-      if(info) lastInfo = info;
-      const useInfo = info || lastInfo;
-      let itemDate = workDate;
-      let gio = "";
-      let content = line.charAt(0).toUpperCase() + line.slice(1);
-      if(useInfo){
-        gio = useInfo.tag;
-        if(info) content = info.body || line;
-        if(caIndex === 2 && useInfo.hh < 12){
-          itemDate = addDaysISO(workDate, 1);
-        }
-      }
-      items.push({
-        group: g.group,
-        type: g.label,
-        ngay: itemDate,
-        gio,
-        text: content
-      });
-    });
-  });
-  return items;
-}
-
-let autoPushBusy = false;
-let lastPushedSig = "";
-async function autoPushToSheet(){
-  if(autoPushBusy) return;
-  const items = collectSheetItems();
-  if(!items.length) return;
-
-  const [shiftName] = $("#shift").value.split("|");
-  const payload = {
-    ngayCa: $("#workDate").value || todayISO(),
-    caIndex: getShiftIndex(),
-    caLabel: "Ca " + shiftName,
-    kip: $("#kip").value,
-    staff: $("#staff").value.trim(),
-    items
-  };
-  const sig = JSON.stringify(payload);
-  if(sig === lastPushedSig) return;
-
-  autoPushBusy = true;
-  try{
-    const res = await fetch(WEBAPP_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "apiSyncSimple", payload })
-    });
-    const j = await res.json();
-    if(j && j.ok){ lastPushedSig = sig; saveDraft(); }
-  }catch(e){}
-  autoPushBusy = false;
-}
 
 /* ====== SẮP XẾP THỨ TỰ GIỜ HHhMM ====== */
 function lineSortMinutes(line){
@@ -1058,7 +723,6 @@ function formatDuringCombined(opsText, jobText, defectText, compact=false){
   const sep = compact ? "\n" : "\n\n";
   return `1. Thao tác:${sep}${formatOpsLines(opsText, compact)}${sep}2. Công tác:${sep}${formatJobLines(jobText, compact)}${sep}3. Khiếm khuyết trong ca:${sep}${formatInShiftDefectLines(defectText, compact)}`;
 }
-
 
 function vnDate(s){
   const a=String(s||"").split("-");
@@ -1228,7 +892,6 @@ function phaseText(p, isGroup=false){
   return lines.join(isGroup ? "\n" : "\n\n");
 }
 
-
 function buildMailReport(){
   const [shiftName]= $("#shift").value.split("|");
   const prev = formatDuringCombined($("#prevOpsText").value, $("#prevJobText").value, $("#prevDefectText").value, false)
@@ -1353,7 +1016,6 @@ $("#copyDuringReport").addEventListener("click", async () => {
   $("#reportTitle").textContent = "BC cuối ca";
   $("#reportText").value = content;
   await copyText(content, "Đã sao chép BC cuối ca.");
-  autoPushToSheet();
 });
 
 $("#copyMailReport").addEventListener("click", async () => {
@@ -1361,7 +1023,6 @@ $("#copyMailReport").addEventListener("click", async () => {
   $("#reportTitle").textContent = "BC Mail";
   $("#reportText").value = content;
   await copyText(content, "Đã sao chép BC Mail.");
-  autoPushToSheet();
 });
 
 function resetAll(askConfirm = true){
@@ -1391,9 +1052,7 @@ function resetAll(askConfirm = true){
   $("#duringDefectText").value = "";
 
   $("#status").textContent = "";
-  lastPushedSig = "";
   try{ localStorage.removeItem(DRAFT_KEY); }catch(e){}
-  setNowToTimePicker();
   $("#reportTitle").textContent = "BC Mail";
   $("#reportText").value = buildMailReport();
 
@@ -1443,7 +1102,6 @@ function saveDraft(){
       duringDefectText: $("#duringDefectText").value,
       receive: readPhaseData(receivePhase),
       handover: readPhaseData(handoverPhase),
-      lastPushedSig,
       activeTab: activeBtn ? activeBtn.dataset.tab : "general"
     };
     localStorage.setItem(DRAFT_KEY, JSON.stringify(data));
@@ -1470,13 +1128,11 @@ function loadDraft(){
     applyPhaseData(receivePhase, d.receive);
     applyPhaseData(handoverPhase, d.handover);
 
-    if(typeof d.lastPushedSig === "string") lastPushedSig = d.lastPushedSig;
-
-    setNowToTimePicker();
     $("#reportTitle").textContent = "BC Mail";
     $("#reportText").value = buildMailReport();
 
-    if(d.activeTab && d.activeTab !== "general"){
+    const validTabs = ["general","prev","defect","during","handover","report"];
+    if(d.activeTab && d.activeTab !== "general" && validTabs.includes(d.activeTab)){
       $$(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === d.activeTab));
       $$("[data-page]").forEach(p => p.classList.toggle("hidden", p.dataset.page !== d.activeTab));
     }
@@ -1490,13 +1146,13 @@ function loadDraft(){
 
 app.addEventListener("input", (e) => {
   const t = e.target;
-  if(!t || t.id === "reportText" || t.id === "pickTime" || (t.closest && t.closest('[data-page="zalo"]'))) return;
+  if(!t || t.id === "reportText") return;
   if(t.id && t.id.startsWith("defect")) return;
   saveDraft();
 });
 app.addEventListener("change", (e) => {
   const t = e.target;
-  if(!t || t.id === "reportText" || t.id === "pickTime" || (t.closest && t.closest('[data-page="zalo"]'))) return;
+  if(!t || t.id === "reportText") return;
   if(t.id && t.id.startsWith("defect")) return;
   saveDraft();
 });
@@ -1531,372 +1187,6 @@ function loadDefects(){
 
 $("#btnNewShiftTop").addEventListener("click", () => resetAll(true));
 
-/* ====== TAB DÁN ZALO: MẬT KHẨU RIÊNG + XEM TRƯỚC & CHỈNH NHANH ====== */
-const ZALO_PASS_KEY = "qt_zalo_pass_v1";
-const ZALO_AREAS = [
-  "Bơm tuần hoàn CWP",
-  "Trạm dầu & CNRV",
-  "Máy cào rác",
-  "HT lưới quay rác",
-  "Hệ thống Clo",
-  "Hệ thống Trung hòa NaOH",
-  "Hệ thống Bơm hồi",
-  "Không có công tác",
-  "Khác"
-];
-const ZALO_CATS = [
-  { value: "", label: "-- Phân loại --" },
-  { value: "Vận hành / Chuyển đổi", label: "Vận hành / Chuyển đổi" },
-  { value: "Sửa chữa / Xử lý sự cố", label: "Sửa chữa / Xử lý sự cố" },
-  { value: "Bảo dưỡng định kỳ", label: "Bảo dưỡng định kỳ" },
-  { value: "Kiểm tra / Thí nghiệm", label: "Kiểm tra / Thí nghiệm" }
-];
-
-const CLIENT_AREA_RULES = [
-  { re: /trung hòa|naoh|quạt hút/i, value: "Hệ thống Trung hòa NaOH" },
-  { re: /lưới quay|rửa lưới/i, value: "HT lưới quay rác" },
-  { re: /cào rác/i, value: "Máy cào rác" },
-  { re: /(?:^|[\s,.;:()\-/])c?nrv(?=$|[\s,.;:()\-/\d])|trạm dầu/i, value: "Trạm dầu & CNRV" },
-  { re: /bơm hồi|nước hồi|axit|hcl|(?:^|[\s,.;:()\-/])ph(?=$|[\s,.;:()\-/=\d])|bãi xỉ|nước lắng/i, value: "Hệ thống Bơm hồi" },
-  { re: /clo|châm shock|định lượng|tăng áp|lọc nước biển|bình clo|nhánh cấp/i, value: "Hệ thống Clo" },
-  { re: /(?:^|[\s,.;:()\-/])cwp(?=$|[\s,.;:()\-/\d])|tuần hoàn/i, value: "Bơm tuần hoàn CWP" }
-];
-
-const CLIENT_CAT_RULES = [
-  {
-    re: /sửa chữa|(?:^|[\s,.;:()\-/])sửa(?=$|[\s,.;:()\-/])|xử lý sự cố|sự cố|khắc phục|lắp bao che|lắp đặt|(?:^|[\s,.;:()\-/])thay(?=$|[\s,.;:()\-/])|hỏng|quá tải|trip|(?:^|[\s,.;:()\-/])kẹt(?=$|[\s,.;:()\-/])|rò rỉ|(?:^|[\s,.;:()\-/])xì(?=$|[\s,.;:()\-/])|hết axit|ko xuống|không xuống|lỗi|khiếm khuyết/i,
-    value: "Sửa chữa / Xử lý sự cố"
-  },
-  {
-    re: /bảo dưỡng|bảo trì|vệ sinh|tra mỡ|bôi trơn|rửa lọc|xả cặn|định kỳ/i,
-    value: "Bảo dưỡng định kỳ"
-  },
-  {
-    re: /kiểm tra|thí nghiệm|thử nghiệm|chạy thử|(?:^|[\s,.;:()\-/])test(?=$|[\s,.;:()\-/])|đo đạc|lấy mẫu|khảo sát|hiệu chuẩn/i,
-    value: "Kiểm tra / Thí nghiệm"
-  },
-  {
-    re: /chạy|dừng|ngừng|khởi động|đóng|mở|chuyển|bật|tắt|châm|xả|nhập thu|(?:^|[\s,.;:()\-/])cấp(?=$|[\s,.;:()\-/])|(?:^|[\s,.;:()\-/])nạp(?=$|[\s,.;:()\-/])/i,
-    value: "Vận hành / Chuyển đổi"
-  }
-];
-
-function guessArea(text){
-  const str = String(text || "");
-  for(const r of CLIENT_AREA_RULES){ if(r.re.test(str)) return r.value; }
-  return "Khác";
-}
-function guessCategory(text, group){
-  if(group === "defect") return "Sửa chữa / Xử lý sự cố";
-  const str = String(text || "");
-  for(const r of CLIENT_CAT_RULES){ if(r.re.test(str)) return r.value; }
-  return group === "ops" ? "Vận hành / Chuyển đổi" : "";
-}
-
-function getStoredZaloPass(){
-  try{ return localStorage.getItem(ZALO_PASS_KEY) || ""; }catch(e){ return ""; }
-}
-function setZaloUnlockedUI(unlocked){
-  $("#zaloLockBox").classList.toggle("hidden", unlocked);
-  $("#zaloWorkBox").classList.toggle("hidden", !unlocked);
-}
-
-async function verifyZaloPassWithServer(pass){
-  const res = await fetch(WEBAPP_URL, {
-    method: "POST",
-    headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify({ action: "verifyZaloPass", pass })
-  });
-  const j = await res.json();
-  if(!j || !j.ok) throw new Error((j && j.error) || "Sai mật khẩu.");
-  return true;
-}
-
-$("#btnUnlockZalo").addEventListener("click", async () => {
-  const inp = $("#zaloPassInput");
-  const st = $("#zaloLockStatus");
-  const btn = $("#btnUnlockZalo");
-  const pass = inp.value.trim();
-  st.classList.remove("err");
-  if(!pass){
-    st.textContent = "Vui lòng nhập mật khẩu.";
-    st.classList.add("err");
-    return;
-  }
-  btn.disabled = true;
-  st.textContent = "Đang kiểm tra mật khẩu…";
-  try{
-    await verifyZaloPassWithServer(pass);
-    try{ localStorage.setItem(ZALO_PASS_KEY, pass); }catch(e){}
-    inp.value = "";
-    st.textContent = "";
-    setZaloUnlockedUI(true);
-  }catch(e){
-    st.textContent = (e && e.message) || "Không mở khóa được.";
-    st.classList.add("err");
-  }
-  btn.disabled = false;
-});
-
-$("#zaloPassInput").addEventListener("keydown", (e) => {
-  if(e.key === "Enter"){
-    e.preventDefault();
-    $("#btnUnlockZalo").click();
-  }
-});
-
-$("#btnLockZalo").addEventListener("click", () => {
-  try{ localStorage.removeItem(ZALO_PASS_KEY); }catch(e){}
-  $("#zaloLockStatus").textContent = "";
-  setZaloUnlockedUI(false);
-});
-
-const ZALO_HEADER_RE = /^(báo cáo(?:\s|$|,)|kính gửi|cc:|hv trạm|i+\.\s|1\s*[-.)]\s*thao tác|2\s*[-.)]\s*công tác|3\s*[-.)]\s*khiếm khuyết|không có (?:thao tác|công tác|khiếm khuyết)\.?$)/i;
-const ZALO_TIME_START_RE = /^\s*(\d{1,2})\s*(?:[hHgG:]|giờ)\s*(\d{1,2})?(?=\s|$|[-–:.,])\s*[-–:.]?\s*(.*)$/i;
-const ZALO_NEW_ACTION_RE = /^(chạy|dừng|ngừng|khởi động|đóng|mở|chuyển|bật|tắt|xả|châm|vệ sinh|kiểm tra|bảo dưỡng|sửa|thay|cấp|nạp)\s+\S/i;
-const ZALO_DANGLING_END_RE = /(,|;|:|(?:^|\s)(?:chạy|dừng|ngừng|mở|đóng|bật|tắt|và|do|vì|tại|ở|kênh|bơm|van|hệ thống))$/i;
-const ZALO_SPLIT_MULTI_RE = /,\s*(?=(?:chạy|dừng|ngừng)\s+(?:lưới quay|máy cào|cào rác|châm shock|clo|bơm hồi|bơm tuần hoàn|cwp))/i;
-
-let zaloDraftRows = [];
-
-function parseZaloItems(rawText, workDate, caIndex){
-  const merged = [];
-  let lastTime = null;
-  let currentGroup = "ops";
-
-  String(rawText || "").split(/\r?\n/).forEach(rawLine => {
-    const line = rawLine.replace(/^[-•*\s]+/, "").trim();
-    if(!line) return;
-    if(/^2\s*[-.)]\s*công tác/i.test(line)){ currentGroup = "job"; return; }
-    if(/^3\s*[-.)]\s*khiếm khuyết/i.test(line)){ currentGroup = "defect"; return; }
-    if(/^1\s*[-.)]\s*thao tác/i.test(line)){ currentGroup = "ops"; return; }
-    if(ZALO_HEADER_RE.test(line)) return;
-
-    const m = line.match(ZALO_TIME_START_RE);
-    if(m){
-      const hh = Number(m[1]);
-      const mm = m[2] !== undefined ? Number(m[2]) : 0;
-      if(hh >= 0 && hh <= 23 && mm >= 0 && mm <= 59){
-        lastTime = { hh, mm, tag: `${String(hh).padStart(2, "0")}h${String(mm).padStart(2, "0")}` };
-        merged.push({ time: lastTime, group: currentGroup, body: (m[3] || "").trim() });
-        return;
-      }
-    }
-
-    if(merged.length && (ZALO_DANGLING_END_RE.test(merged[merged.length - 1].body) || !ZALO_NEW_ACTION_RE.test(line))){
-      merged[merged.length - 1].body = (merged[merged.length - 1].body + " " + line).trim();
-    } else {
-      merged.push({ time: lastTime, group: currentGroup, body: line });
-    }
-  });
-
-  const items = [];
-  merged.forEach(entry => {
-    if(!entry.body) return;
-    entry.body.split(ZALO_SPLIT_MULTI_RE).forEach(part => {
-      const clean = part.replace(/^[\s,;.-]+|[\s,;.-]+$/g, "").trim();
-      if(!clean) return;
-      const text = clean.charAt(0).toUpperCase() + clean.slice(1);
-      let itemDate = workDate;
-      let gio = "";
-      let nextDay = false;
-      if(entry.time){
-        gio = entry.time.tag;
-        if(caIndex === 2 && entry.time.hh < 12){
-          itemDate = addDaysISO(workDate, 1);
-          nextDay = true;
-        }
-      }
-      items.push({
-        group: entry.group,
-        ngay: itemDate,
-        nextDay,
-        gio,
-        area: guessArea(text),
-        category: guessCategory(text, entry.group),
-        text
-      });
-    });
-  });
-  return items;
-}
-
-function escapeAttr(v){
-  return String(v ?? "").replace(/&/g,"&amp;").replace(/"/g,"&quot;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
-}
-
-function renderZaloPreview(){
-  const wrap = $("#zaloPreviewWrap");
-  const list = $("#zaloPreviewList");
-  const countEl = $("#zaloPreviewCount");
-  if(!zaloDraftRows.length){
-    wrap.classList.add("hidden");
-    list.innerHTML = "";
-    return;
-  }
-  wrap.classList.remove("hidden");
-  countEl.textContent = `Xem trước & chỉnh nhanh trước khi đẩy (${zaloDraftRows.length} dòng)`;
-
-  list.innerHTML = zaloDraftRows.map((row, idx) => {
-    const areaOpts = ZALO_AREAS.map(a => `<option value="${escapeAttr(a)}"${a === row.area ? " selected" : ""}>${escapeAttr(a)}</option>`).join("");
-    const catOpts = ZALO_CATS.map(c => `<option value="${escapeAttr(c.value)}"${c.value === row.category ? " selected" : ""}>${escapeAttr(c.label)}</option>`).join("");
-    const dayBadge = row.nextDay ? `<span class="zalo-badge">Ngày ${vnDate(row.ngay)} (+1 ngày)</span>` : "";
-    return `<div class="zalo-item" data-zidx="${idx}">
-      <div class="zalo-item-top">
-        <input type="text" class="z-gio" value="${escapeAttr(row.gio)}" placeholder="HHhMM">
-        <select class="z-area">${areaOpts}</select>
-        <select class="z-cat">${catOpts}</select>
-        <button type="button" class="zalo-del" title="Xóa dòng này">×</button>
-      </div>
-      <input type="text" class="zalo-item-text z-text" value="${escapeAttr(row.text)}">
-      ${dayBadge}
-    </div>`;
-  }).join("");
-}
-
-function rebuildZaloPreview(){
-  const workDate = $("#zaloDate").value || todayISO();
-  const caIndex = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
-  zaloDraftRows = parseZaloItems($("#zaloText").value, workDate, caIndex);
-  renderZaloPreview();
-}
-
-$("#zaloText").addEventListener("input", rebuildZaloPreview);
-$("#zaloDate").addEventListener("change", rebuildZaloPreview);
-$("#zaloShift").addEventListener("change", rebuildZaloPreview);
-
-$("#zaloPreviewList").addEventListener("input", (e) => {
-  const card = e.target.closest(".zalo-item");
-  if(!card) return;
-  const idx = Number(card.dataset.zidx);
-  const row = zaloDraftRows[idx];
-  if(!row) return;
-  if(e.target.classList.contains("z-gio")) row.gio = e.target.value.trim();
-  if(e.target.classList.contains("z-text")) row.text = e.target.value;
-});
-$("#zaloPreviewList").addEventListener("change", (e) => {
-  const card = e.target.closest(".zalo-item");
-  if(!card) return;
-  const idx = Number(card.dataset.zidx);
-  const row = zaloDraftRows[idx];
-  if(!row) return;
-  if(e.target.classList.contains("z-area")) row.area = e.target.value;
-  if(e.target.classList.contains("z-cat")) row.category = e.target.value;
-});
-$("#zaloPreviewList").addEventListener("click", (e) => {
-  if(!e.target.classList.contains("zalo-del")) return;
-  const card = e.target.closest(".zalo-item");
-  if(!card) return;
-  const idx = Number(card.dataset.zidx);
-  zaloDraftRows.splice(idx, 1);
-  renderZaloPreview();
-});
-
-function initZaloTab(){
-  const cur = detectCurrentShift();
-  if(!$("#zaloDate").value) $("#zaloDate").value = cur.date;
-  $("#zaloShift").value = cur.shift;
-  setZaloUnlockedUI(Boolean(getStoredZaloPass()));
-}
-
-$("#btnClearZalo").addEventListener("click", () => {
-  $("#zaloText").value = "";
-  zaloDraftRows = [];
-  renderZaloPreview();
-  $("#zaloStatus").textContent = "";
-  $("#zaloStatus").classList.remove("err");
-  $("#zaloText").focus();
-});
-
-$("#btnPushZalo").addEventListener("click", async () => {
-  const st = $("#zaloStatus");
-  const btn = $("#btnPushZalo");
-  st.classList.remove("err");
-
-  const pass = getStoredZaloPass();
-  if(!pass){
-    setZaloUnlockedUI(false);
-    return;
-  }
-
-  const workDate = $("#zaloDate").value || todayISO();
-  const caIndex = Math.max(0, SHIFT_ORDER.indexOf($("#zaloShift").value));
-  const [shiftName] = $("#zaloShift").value.split("|");
-  const kip = $("#zaloKip").value;
-
-  const items = zaloDraftRows
-    .map(r => ({
-      group: r.group,
-      ngay: r.ngay || workDate,
-      gio: String(r.gio || "").trim(),
-      area: r.area,
-      category: r.category,
-      text: String(r.text || "").trim()
-    }))
-    .filter(r => r.text);
-
-  if(!items.length){
-    st.textContent = "Chưa có dòng công tác nào hợp lệ để đẩy.";
-    st.classList.add("err");
-    return;
-  }
-
-  btn.disabled = true;
-  st.textContent = `Đang đẩy ${items.length} dòng lên Sheet…`;
-  try{
-    const payload = {
-      source: "zalo",
-      pass,
-      ngayCa: workDate,
-      caIndex,
-      caLabel: "Ca " + shiftName,
-      kip,
-      staff: (roster[kip] || []).join(", "),
-      items
-    };
-    const res = await fetch(WEBAPP_URL, {
-      method: "POST",
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify({ action: "apiSyncSimple", payload })
-    });
-    const j = await res.json();
-    if(!j || !j.ok){
-      const errMsg = (j && j.error) || "Lỗi máy chủ";
-      if(errMsg.includes("mật khẩu") || errMsg.includes("ZALO_PASS")){
-        try{ localStorage.removeItem(ZALO_PASS_KEY); }catch(ex){}
-        setZaloUnlockedUI(false);
-        $("#zaloLockStatus").textContent = errMsg;
-        $("#zaloLockStatus").classList.add("err");
-      }
-      throw new Error(errMsg);
-    }
-    const added = j.data && typeof j.data.added === "number" ? j.data.added : items.length;
-    const skipped = j.data && typeof j.data.skipped === "number" ? j.data.skipped : 0;
-    st.textContent = skipped > 0
-      ? `Đã ghi mới ${added} dòng (bỏ qua ${skipped} dòng đã có).`
-      : `Đã ghi ${added} dòng lên Google Sheets thành công.`;
-    if(added > 0){
-      $("#zaloText").value = "";
-      zaloDraftRows = [];
-      renderZaloPreview();
-    }
-  }catch(e){
-    st.textContent = "Chưa đẩy được lên Sheet: " + ((e && e.message) || e);
-    st.classList.add("err");
-  }
-  btn.disabled = false;
-});
-
-function updateStickyTop(){
-  const topbar = document.querySelector(".topbar");
-  const tabs = document.querySelector(".tabs");
-  if(topbar && tabs){
-    const h = Math.ceil(topbar.offsetHeight + tabs.offsetHeight + 4);
-    document.documentElement.style.setProperty("--sticky-top", h + "px");
-  }
-}
-window.addEventListener("resize", updateStickyTop);
-
 function switchTab(targetTab){
   $$(".tab").forEach(x => x.classList.toggle("active", x.dataset.tab === targetTab));
   $$("[data-page]").forEach(p => p.classList.toggle("hidden", p.dataset.page !== targetTab));
@@ -1904,7 +1194,6 @@ function switchTab(targetTab){
     $("#reportTitle").textContent = "BC Mail";
     $("#reportText").value = buildMailReport();
   }
-  updateStickyTop();
   saveDraft();
   window.scrollTo({ top: 0, behavior: "instant" });
 }
@@ -1913,8 +1202,6 @@ $$(".tab").forEach(btn => btn.addEventListener("click", () => {
   switchTab(btn.dataset.tab);
 }));
 
-updateStickyTop();
-initZaloTab();
 loadDefects();
 if(!loadDraft()){
   resetAll(false);
