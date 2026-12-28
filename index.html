@@ -894,13 +894,13 @@ function phaseText(p, isGroup=false){
 
 function buildMailReport(){
   const [shiftName]= $("#shift").value.split("|");
-  const prev = formatDuringCombined($("#prevOpsText").value, $("#prevJobText").value, $("#prevDefectText").value, false)
+  const prev = formatDuringCombined($("#prevOpsText").value, $("#prevJobText").value, $("#prevDefectText").value, true)
     .replace("1. Thao tác:", "3.1. Thao tác ca trước:")
     .replace("2. Công tác:", "3.2. Công tác ca trước:")
     .replace("3. Khiếm khuyết trong ca:", "3.3. Khiếm khuyết ca trước:");
-  const issuesSec4 = formatDefectsFromBoxes("sec4", false);
-  const issuesSecIV = formatDefectsFromBoxes("secIV", false);
-  const during = formatDuringCombined($("#duringOpsText").value, $("#duringJobText").value, $("#duringDefectText").value, false);
+  const issuesSec4 = formatDefectsFromBoxes("sec4", true);
+  const issuesSecIV = formatDefectsFromBoxes("secIV", true);
+  const during = formatDuringCombined($("#duringOpsText").value, $("#duringJobText").value, $("#duringDefectText").value, true);
   const staff = $("#staff").value.trim();
 
   return `Kính gửi: Lãnh đạo PXVH – NMNĐ Quảng Trạch.
@@ -908,41 +908,23 @@ function buildMailReport(){
            Cc: CBNV PXVH – NMNĐ Quảng Trạch.
 
 HV Trạm tuần hoàn, clo - Trạm nước lắng, hồi (Kíp ${$("#kip").value}) báo cáo tình hình trực ca ${shiftName} thử nghiệm ngày: ${vnDate($("#workDate").value)} (từ ${getShiftTimeRange()}) như sau:
-
 I. Nhận ca:
-
 1. Nhân sự: ${staff}
-
 2. Tình trạng thiết bị đầu ca:
-
-${phaseText(receivePhase, false)}
-
+${phaseText(receivePhase, true)}
 3. Thao tác / Công tác ca trước:
-
 ${prev}
-
 4. Tồn tại:
-
 ${issuesSec4}
-
 II. Trong ca:
-
 ${during}
-
 III. Giao ca:
-
-${phaseText(handoverPhase, false)}
-
+${phaseText(handoverPhase, true)}
 IV. Bất thường, khiếm khuyết, lưu ý:
-
 ${issuesSecIV}
-
 Giao ca: ${$("#handoverPeople").value.trim()}
-
 Nhận ca: ${$("#receivePeople").value.trim()}
-
 Kính báo cáo.
-
 Trân trọng./.`;
 }
 
